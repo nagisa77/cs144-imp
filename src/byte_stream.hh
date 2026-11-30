@@ -25,9 +25,9 @@ public:
 protected:
   // Please add any additional state to the ByteStream here, and not to the Writer and Reader interfaces.
   uint64_t capacity_;
-  uint64_t bytes_pushed_ {0};
-  uint64_t bytes_poped_ {0};
-  uint64_t front_bytes_pushed_ {0};
+  uint64_t bytes_pushed_ { 0 };
+  uint64_t bytes_poped_ { 0 };
+  uint64_t front_bytes_pushed_ { 0 };
   bool error_ {};
   bool is_close_ {};
   std::queue<std::string> bytes_ {};

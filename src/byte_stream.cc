@@ -10,11 +10,13 @@ ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ) {}
 void Writer::push( string data )
 {
   // 需要截断
-  if (data.size() > available_capacity()) {
-    data = data.substr(0, available_capacity());
-  } 
-  if (data.size() == 0) { return; }
-  bytes_.push(data);
+  if ( data.size() > available_capacity() ) {
+    data = data.substr( 0, available_capacity() );
+  }
+  if ( data.empty() ) {
+    return;
+  }
+  bytes_.push( data );
   bytes_pushed_ += data.size();
 }
 
@@ -33,7 +35,7 @@ bool Writer::is_closed() const
 // How many bytes can be pushed to the stream right now?
 uint64_t Writer::available_capacity() const
 {
-  return capacity_ - (bytes_pushed_ - bytes_poped_);
+  return capacity_ - ( bytes_pushed_ - bytes_poped_ );
 }
 
 // Total number of bytes cumulatively pushed to the stream
@@ -48,22 +50,22 @@ uint64_t Writer::bytes_pushed() const
 // the caller to do a lot of extra work.
 string_view Reader::peek() const
 {
-  return string_view{bytes_.front()}.substr(front_bytes_pushed_);
+  return string_view { bytes_.front() }.substr( front_bytes_pushed_ );
 }
 
 // Remove `len` bytes from the buffer.
 void Reader::pop( uint64_t len )
 {
-  while (len > 0) {
-    if (bytes_.front().size() - front_bytes_pushed_ <= len) {
-      int offset = bytes_.front().size() - front_bytes_pushed_;
+  while ( len > 0 ) {
+    if ( bytes_.front().size() - front_bytes_pushed_ <= len ) {
+      const auto offset = bytes_.front().size() - front_bytes_pushed_;
       len -= offset;
       bytes_poped_ += offset;
       bytes_.pop();
       front_bytes_pushed_ = 0;
     } else {
-      bytes_poped_ += len; 
-      front_bytes_pushed_ += len; 
+      bytes_poped_ += len;
+      front_bytes_pushed_ += len;
       len = 0;
     }
   }
