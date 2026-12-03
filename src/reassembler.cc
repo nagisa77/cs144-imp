@@ -51,13 +51,14 @@ void Reassembler::innerInsert( uint64_t first_index, const std::string &rawData,
     }
   }
 
-  if ( cursor != right_index ) {
+  if ( cursor < right_index ) {
     intervals_to_insert.push_back(
       { cursor, right_index, { data.begin() + static_cast<int>( cursor - first_index ), data.end() } } );
   }
 
   for ( const auto& interval_to_insert : intervals_to_insert ) {
     intervals_.emplace( interval_to_insert.left, interval_to_insert );
+    count_bytes_pending_ += interval_to_insert.bytes.size();
   }
 
   ////////////////////////////////////
@@ -73,9 +74,9 @@ void Reassembler::innerInsert( uint64_t first_index, const std::string &rawData,
     interval_lefts_pushed.push_back(it.second.left);
   }
   for (uint64_t left_to_erase : interval_lefts_pushed) {
+    count_bytes_pending_ -= intervals_.at(left_to_erase).bytes.size();
     intervals_.erase(left_to_erase);
   }
-
 }
 
 void Reassembler::insert( uint64_t first_index, string data, bool is_last_substring )
@@ -90,6 +91,5 @@ void Reassembler::insert( uint64_t first_index, string data, bool is_last_substr
 // This function is for testing only; don't add extra state to support it.
 uint64_t Reassembler::count_bytes_pending() const
 {
-  debug( "unimplemented count_bytes_pending() called" );
-  return {};
+  return count_bytes_pending_;
 }
