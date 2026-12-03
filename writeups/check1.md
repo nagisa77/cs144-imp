@@ -1,42 +1,50 @@
-Checkpoint 1 Writeup
-====================
+# Checkpoint 1 Writeup
+My name: Tim
+SUNet ID / lab attendance: Not applicable; independent study.
+Time spent: About 3-5 hours (my estimate): 1-2 hours on design,
+1-2 hours on the first implementation, and about 1 hour on finishing.
+## Structure and Design
+I store pending fragments in a std::map keyed by their starting index.
+Each entry contains a half-open interval [left, right) and its bytes.
+I clip incoming data to the receive window, whose left edge is the
+next unassembled index and whose width is Writer::available_capacity().
+I scan existing intervals and insert only uncovered pieces of the input.
+Stored fragments do not overlap; adjacent fragments need not be merged.
+I push consecutive fragments to ByteStream immediately and erase them.
+I record the original EOF index before clipping and close the writer
+when the next unassembled index reaches that endpoint.
+I maintain a pending-byte counter as fragments are inserted and erased.
+The map key, stored left endpoint, and next unassembled index include
+redundant state; deriving values would reduce consistency obligations.
 
-My name: [your name here]
+## Alternative Design Choices
+I considered a plain string, but rejected an approach that repeatedly
+removes its consumed prefix because it shifts the remaining characters.
+I considered a queue, but its FIFO interface cannot insert in the middle.
+I considered a vector<char> with left/right positions. I was concerned
+about reclaiming consumed space and bounding memory while advancing the
+window; periodic compaction would add copying and implementation work.
+I chose map intervals for ordered traversal and explicit gap handling.
+I did not implement or benchmark the rejected alternatives.
+The current scan may visit many fragments; it is not purely logarithmic.
 
-My SUNet ID: [your sunetid here]
+## Implementation Challenges
+Clipping, overlap subtraction, and keeping cursor bounds correct were
+error-prone. A stored interval could move cursor beyond right_index.
+My old cursor != right_index check then allowed a reversed iterator
+range in a string constructor, which threw std::length_error.
+With GDB catch throw and bt, I located the construction and changed the
+condition to cursor < right_index, requiring a nonempty forward range.
 
-I collaborated with: [list sunetids here]
-
-I would like to thank/reward these classmates for their help: [list sunetids here]
-
-This lab took me about [n] hours to do. I [did/did not] attend the lab session.
-
-I was surprised by or edified to learn that: [describe]
-
-Report from the hands-on component of the lab checkpoint: [include
-information from 2.1(4), and report on your experience in 2.2]
-
-Describe Reassembler structure and design. [Describe data structures and
-approach taken. Describe alternative designs considered or tested.
-Describe benefits and weaknesses of your design compared with
-alternatives -- perhaps in terms of simplicity/complexity, risk of
-bugs, asymptotic performance, empirical performance, required
-implementation time and difficulty, and other factors. Include any
-measurements if applicable.]
-
-Implementation Challenges:
-[]
-
-Remaining Bugs:
-[]
-
-- If applicable: I received help from a former student in this class,
-  another expert, or a chatbot or other AI system (e.g. ChatGPT,
-  Gemini, Claude, etc.), with the following questions or prompts:
-  [please list questions/prompts]
-
-- Optional: I had unexpected difficulty with: [describe]
-
-- Optional: I think you could make this lab better by: [describe]
-
-- Optional: I'm not sure about: [describe]
+## Validation and Remaining Limitations
+My check1 run passed all 18 tests. I also ran format and tidy.
+Latest reported throughput: 100.60 Gbit/s without overlap and
+10.67 Gbit/s with 10x overlap; these are individual benchmark runs.
+No functional failures are currently known from those tests.
+Index calculations still narrow to int; large indices need review.
+The public insert parameter differs from the starter (const reference
+instead of by value), and I retain an added exploratory test case.
+The cached pending count also conflicts with the no-extra-state guidance.
+The private-network hands-on component remains deferred, not completed.
+AI assistance: design discussions, C++ usage, GDB commands, debugging
+hints, an exploratory test case, and bilingual writeup preparation.
