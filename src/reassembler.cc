@@ -61,7 +61,6 @@ void Reassembler::innerInsert( uint64_t first_index, const std::string& rawData,
 
   for ( const auto& interval_to_insert : intervals_to_insert ) {
     intervals_.emplace( interval_to_insert.left, interval_to_insert );
-    count_bytes_pending_ += interval_to_insert.bytes.size();
   }
 
   ////////////////////////////////////
@@ -77,7 +76,6 @@ void Reassembler::innerInsert( uint64_t first_index, const std::string& rawData,
     interval_lefts_pushed.push_back( it.second.left );
   }
   for ( const uint64_t& left_to_erase : interval_lefts_pushed ) {
-    count_bytes_pending_ -= intervals_.at( left_to_erase ).bytes.size();
     intervals_.erase( left_to_erase );
   }
 }
@@ -94,5 +92,9 @@ void Reassembler::insert( uint64_t first_index, const string& data, bool is_last
 // This function is for testing only; don't add extra state to support it.
 uint64_t Reassembler::count_bytes_pending() const
 {
-  return count_bytes_pending_;
+  uint64_t pending = 0;
+  for ( const auto& entry : intervals_ ) {
+    pending += entry.second.bytes.size();
+  }
+  return pending;
 }

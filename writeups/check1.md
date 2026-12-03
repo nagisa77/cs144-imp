@@ -13,7 +13,7 @@ Stored fragments do not overlap; adjacent fragments need not be merged.
 I push consecutive fragments to ByteStream immediately and erase them.
 I record the original EOF index before clipping and close the writer
 when the next unassembled index reaches that endpoint.
-I maintain a pending-byte counter as fragments are inserted and erased.
+I compute pending bytes by summing fragment sizes when queried (O(k)).
 The map key, stored left endpoint, and next unassembled index include
 redundant state; deriving values would reduce consistency obligations.
 
@@ -38,13 +38,13 @@ condition to cursor < right_index, requiring a nonempty forward range.
 
 ## Validation and Remaining Limitations
 My check1 run passed all 18 tests. I also ran format and tidy.
-Latest reported throughput: 100.60 Gbit/s without overlap and
-10.67 Gbit/s with 10x overlap; these are individual benchmark runs.
+Latest measured throughput: 105.62 Gbit/s without overlap and
+10.59 Gbit/s with 10x overlap; these are individual benchmark runs.
 No functional failures are currently known from those tests.
 Index calculations still narrow to int; large indices need review.
-The public insert parameter differs from the starter (const reference
-instead of by value), and I retain an added exploratory test case.
-The cached pending count also conflicts with the no-extra-state guidance.
+I intentionally retain a const-reference insert parameter to avoid copying
+and an exploratory test case; the public signature differs from the starter.
+I removed the cached pending count to follow the no-extra-state guidance.
 The private-network hands-on component remains deferred, not completed.
 AI assistance: design discussions, C++ usage, GDB commands, debugging
-hints, an exploratory test case, and bilingual writeup preparation.
+hints, an exploratory test, pending-count refactoring, and this writeup.

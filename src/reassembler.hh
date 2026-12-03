@@ -56,7 +56,6 @@ private:
   ByteStream output_;
   std::map<uint64_t, IntervalBytes> intervals_ {};
   uint64_t first_not_reorganized_index_ { 0 };
-  uint64_t count_bytes_pending_ { 0 };
   std::optional<uint64_t> last_index_ {};
 
   void innerInsert( uint64_t first_index, const std::string& rawData, bool is_last_substring );
