@@ -12,8 +12,8 @@ int main()
     {
       ReassemblerTestHarness test { "existing [4,6), [8,10), insert [2,12)", 20 };
 
-      test.execute( Insert { "ef", 4 } );       // [4,6)
-      test.execute( Insert { "ij", 8 } );       // [8,10)
+      test.execute( Insert { "ef", 4 } );         // [4,6)
+      test.execute( Insert { "ij", 8 } );         // [8,10)
       test.execute( Insert { "cdefghijkl", 2 } ); // [2,12)
     }
 

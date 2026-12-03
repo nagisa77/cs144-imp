@@ -7,22 +7,25 @@
 
 using namespace std;
 
-void Reassembler::innerInsert( uint64_t first_index, const std::string &rawData, bool is_last_substring ) {
+void Reassembler::innerInsert( uint64_t first_index, const std::string& rawData, bool is_last_substring )
+{
   auto insert_right_index = first_index + rawData.size();
   auto available_right_index = first_not_reorganized_index_ + output_.writer().available_capacity();
 
-  if (is_last_substring) {
+  if ( is_last_substring ) {
     last_index_ = insert_right_index;
   }
-  
-  if (insert_right_index <= first_not_reorganized_index_ || first_index >= available_right_index) {
+
+  if ( insert_right_index <= first_not_reorganized_index_ || first_index >= available_right_index ) {
     return;
   }
-  int sub_left_data_pos = max(0, static_cast<int>(first_not_reorganized_index_) - static_cast<int>(first_index));
-  int sub_right_data_pos = max(0, static_cast<int>(insert_right_index) - static_cast<int>(available_right_index));
-  std::string data = rawData.substr(sub_left_data_pos, rawData.size() - sub_left_data_pos - sub_right_data_pos);
-  first_index = max(first_index, first_not_reorganized_index_);
-  auto right_index = min(insert_right_index, available_right_index);
+  int sub_left_data_pos
+    = max( 0, static_cast<int>( first_not_reorganized_index_ ) - static_cast<int>( first_index ) );
+  int sub_right_data_pos
+    = max( 0, static_cast<int>( insert_right_index ) - static_cast<int>( available_right_index ) );
+  std::string data = rawData.substr( sub_left_data_pos, rawData.size() - sub_left_data_pos - sub_right_data_pos );
+  first_index = max( first_index, first_not_reorganized_index_ );
+  auto right_index = min( insert_right_index, available_right_index );
 
   /////////////////////
 
@@ -64,25 +67,25 @@ void Reassembler::innerInsert( uint64_t first_index, const std::string &rawData,
   ////////////////////////////////////
 
   vector<uint64_t> interval_lefts_pushed;
-  for (const auto &it : intervals_) {
-    if (it.second.left != first_not_reorganized_index_) {
+  for ( const auto& it : intervals_ ) {
+    if ( it.second.left != first_not_reorganized_index_ ) {
       break;
-    } 
+    }
 
-    output_.writer().push(it.second.bytes);
+    output_.writer().push( it.second.bytes );
     first_not_reorganized_index_ += it.second.bytes.size();
-    interval_lefts_pushed.push_back(it.second.left);
+    interval_lefts_pushed.push_back( it.second.left );
   }
-  for (uint64_t left_to_erase : interval_lefts_pushed) {
-    count_bytes_pending_ -= intervals_.at(left_to_erase).bytes.size();
-    intervals_.erase(left_to_erase);
+  for ( uint64_t left_to_erase : interval_lefts_pushed ) {
+    count_bytes_pending_ -= intervals_.at( left_to_erase ).bytes.size();
+    intervals_.erase( left_to_erase );
   }
 }
 
 void Reassembler::insert( uint64_t first_index, string data, bool is_last_substring )
 {
-  innerInsert(first_index, data, is_last_substring);
-  if (last_index_.has_value() && first_not_reorganized_index_ == last_index_) {
+  innerInsert( first_index, data, is_last_substring );
+  if ( last_index_.has_value() && first_not_reorganized_index_ == last_index_ ) {
     output_.writer().close();
   }
 }
