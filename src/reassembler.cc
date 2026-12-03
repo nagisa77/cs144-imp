@@ -76,7 +76,7 @@ void Reassembler::innerInsert( uint64_t first_index, const std::string& rawData,
     first_not_reorganized_index_ += it.second.bytes.size();
     interval_lefts_pushed.push_back( it.second.left );
   }
-  for ( uint64_t left_to_erase : interval_lefts_pushed ) {
+  for ( const uint64_t& left_to_erase : interval_lefts_pushed ) {
     count_bytes_pending_ -= intervals_.at( left_to_erase ).bytes.size();
     intervals_.erase( left_to_erase );
   }
