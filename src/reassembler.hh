@@ -1,6 +1,11 @@
 #pragma once
 
 #include "byte_stream.hh"
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <string>
+#include <utility>
 
 class Reassembler
 {
@@ -42,5 +47,16 @@ public:
   const Writer& writer() const { return output_.writer(); }
 
 private:
+  struct IntervalBytes
+  {
+    uint64_t left;
+    uint64_t right;
+    std::string bytes;
+  };
   ByteStream output_;
+  std::map<uint64_t, IntervalBytes> intervals_ {};
+  uint64_t first_not_reorganized_index_ { 0 };
+  std::optional<uint64_t> last_index_ {};
+
+  void innerInsert( uint64_t first_index, const std::string &rawData, bool is_last_substring );
 };
