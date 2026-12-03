@@ -19,9 +19,9 @@ void Reassembler::innerInsert( uint64_t first_index, const std::string& rawData,
   if ( insert_right_index <= first_not_reorganized_index_ || first_index >= available_right_index ) {
     return;
   }
-  int sub_left_data_pos
+  const int sub_left_data_pos
     = max( 0, static_cast<int>( first_not_reorganized_index_ ) - static_cast<int>( first_index ) );
-  int sub_right_data_pos
+  const int sub_right_data_pos
     = max( 0, static_cast<int>( insert_right_index ) - static_cast<int>( available_right_index ) );
   std::string data = rawData.substr( sub_left_data_pos, rawData.size() - sub_left_data_pos - sub_right_data_pos );
   first_index = max( first_index, first_not_reorganized_index_ );
@@ -82,7 +82,7 @@ void Reassembler::innerInsert( uint64_t first_index, const std::string& rawData,
   }
 }
 
-void Reassembler::insert( uint64_t first_index, string data, bool is_last_substring )
+void Reassembler::insert( uint64_t first_index, const string& data, bool is_last_substring )
 {
   innerInsert( first_index, data, is_last_substring );
   if ( last_index_.has_value() && first_not_reorganized_index_ == last_index_ ) {

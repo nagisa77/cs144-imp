@@ -6,18 +6,24 @@ using namespace std;
 
 ByteStream::ByteStream( uint64_t capacity ) : capacity_( capacity ) {}
 
-// Push data to stream, but only as much as available capacity allows.
-void Writer::push( string data )
+void Writer::innerPush( const string& data )
 {
-  // 需要截断
-  if ( data.size() > available_capacity() ) {
-    data = data.substr( 0, available_capacity() );
-  }
   if ( data.empty() ) {
     return;
   }
   bytes_.push( data );
   bytes_pushed_ += data.size();
+}
+
+// Push data to stream, but only as much as available capacity allows.
+void Writer::push( const string& rawdata )
+{
+  // 需要截断
+  if ( rawdata.size() > available_capacity() ) {
+    innerPush( rawdata.substr( 0, available_capacity() ) );
+  } else {
+    innerPush( rawdata );
+  }
 }
 
 // Signal that the stream has reached its ending. Nothing more will be written.
