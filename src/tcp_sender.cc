@@ -29,9 +29,9 @@ void TCPSender::push( const TransmitFunction& transmit )
   }
   if ( window_size > sequence_numbers_in_flight() ) {
     uint64_t bytes_poped = 0;
-    uint64_t bytes_max_pop = window_size - sequence_numbers_in_flight();
+    const uint64_t bytes_max_pop = window_size - sequence_numbers_in_flight();
     while ( bytes_poped < bytes_max_pop ) {
-      bool syn = next_seqno_ == 0;
+      const bool syn = next_seqno_ == 0;
       std::string bytes = std::string( input_.reader().peek() );
       uint64_t bytes_pop_from_input = min( bytes.size(), bytes_max_pop - bytes_poped - ( syn ? 1 : 0 ) );
       bytes_pop_from_input = min( bytes_pop_from_input, TCPConfig::MAX_PAYLOAD_SIZE );
@@ -46,7 +46,7 @@ void TCPSender::push( const TransmitFunction& transmit )
                                  .payload = std::string( bytes ),
                                  .FIN = false,
                                  .RST = input_.has_error() };
-      bool fin = ( message.sequence_length() + bytes_poped < bytes_max_pop )
+      const bool fin = ( message.sequence_length() + bytes_poped < bytes_max_pop )
                  && ( fin_sent_ ? false : input_.reader().is_finished() );
       message.FIN = fin; // fin 根据还有有空间放再决定
       if ( fin ) {
@@ -87,7 +87,7 @@ void TCPSender::receive( const TCPReceiverMessage& msg )
   }
 
   if ( msg.ackno.has_value() ) {
-    uint64_t ack = msg.ackno->unwrap( isn_, next_seqno_ );
+    const uint64_t ack = msg.ackno->unwrap( isn_, next_seqno_ );
 
     if ( ack > next_seqno_ ) {
       return;
@@ -98,7 +98,7 @@ void TCPSender::receive( const TCPReceiverMessage& msg )
             && ( ( sender_message_in_flight_.front().seqno.unwrap( isn_, next_seqno_ )
                      + sender_message_in_flight_.front().sequence_length()
                    <= ack ) ) ) {
-      TCPSenderMessage message = sender_message_in_flight_.front();
+      const TCPSenderMessage message = sender_message_in_flight_.front();
       sender_message_in_flight_.pop();
       acked_seqno_ += message.sequence_length();
 

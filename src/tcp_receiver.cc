@@ -31,7 +31,8 @@ TCPReceiverMessage TCPReceiver::send() const
     ackno = Wrap32::wrap( 1 + reassembler_.writer().bytes_pushed() + ( reassembler_.writer().is_closed() ? 1 : 0 ),
                           *isn_ );
   }
-  const uint64_t window_size = min( reassembler_.writer().available_capacity(), static_cast<uint64_t>( UINT16_MAX ) );
+  const uint64_t window_size
+    = min( reassembler_.writer().available_capacity(), static_cast<uint64_t>( UINT16_MAX ) );
   return {
     .ackno = ackno, .window_size = static_cast<uint16_t>( window_size ), .RST = reassembler_.reader().has_error() };
 }

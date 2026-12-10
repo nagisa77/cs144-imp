@@ -56,7 +56,7 @@ uint64_t Writer::bytes_pushed() const
 // the caller to do a lot of extra work.
 string_view Reader::peek() const
 {
-  if (bytes_.empty()) {
+  if ( bytes_.empty() ) {
     return {};
   }
   return string_view { bytes_.front() }.substr( front_bytes_pushed_ );
